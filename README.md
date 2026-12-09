@@ -1,58 +1,108 @@
-# C-Trace — Trace every tonne.
+<div align="center">
 
-**C-Trace** is a verifiable carbon MRV (measurement, reporting and verification) engine for Bangladeshi export factories.
-It turns paper utility bills and fuel receipts into verified, buyer-ready and bank-ready carbon reports, and proves real
-reductions with statistics, so factories can earn from cutting emissions.
+# 🌍 C-Trace
 
-> Core rule: **the AI reads and explains; deterministic code calculates.** Every tonne carries an audit trail back to a
-> source-document hash and a cited emission factor.
+### Trace every tonne.
 
-**Live demo:** https://c-trace-xi.vercel.app → *Try the live demo* (a private sandbox with a fictional factory; no sign-up).
-Architecture: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · Finals script: [docs/PITCH_DEMO.md](docs/PITCH_DEMO.md) ·
-Submission: [docs/SUBMISSION.md](docs/SUBMISSION.md) · Model card: [models/MODEL_CARD.md](models/MODEL_CARD.md) · Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
+**Verifiable carbon MRV (measurement, reporting and verification) for Bangladeshi export factories.**
+C-Trace turns paper utility bills and fuel receipts into verified, buyer-ready and bank-ready carbon reports, and proves real reductions with statistics, so factories can earn from cutting emissions.
 
-## Quick start (about 2 minutes, no API key needed)
+[**🚀 Try the live demo →**](https://c-trace-xi.vercel.app)
+<sub>A private sandbox with a fictional factory. No sign-up.</sub>
 
-```bash
-make setup          # installs uv if missing, then Python 3.12 + pinned deps from uv.lock
-make train          # trains the C-Trace Verifier (~10 s) and writes models/MODEL_CARD.md
-make test           # core, database/API and Streamlit tests (starts a local Postgres, no Docker needed)
-make demo           # seeds the fictional demo factory into Postgres: 65 bills through upload → job → ledger
-make api            # REST API, docs at http://localhost:8000/docs  (token: make dev-token)
-make worker         # background worker for new uploads
-make demo-streamlit # offline fallback UI: open http://localhost:8501 and click "Load demo factory"
-cd apps/web && npm ci && npm run dev   # web app on http://localhost:3000 (calls the API on :8000)
-```
-Run `make help` for every target. The repository is a uv workspace: `packages/ctrace` (core and the
-`ctrace.store` Postgres layer), `services/api` (FastAPI), `services/worker` (job runner) and
-`apps/demo-streamlit` (offline fallback UI), plus the Next.js web app in `apps/web`. Without `DATABASE_URL`, development uses an embedded Postgres 16 + pgvector
-(pgserver) in `.pgdata/`. With Docker: `make compose-up`. API reference: [docs/API.md](docs/API.md).
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=flat-square&logo=supabase&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![uv](https://img.shields.io/badge/uv-workspace-DE5FE9?style=flat-square)
 
-Optional: copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` to turn on Claude vision extraction (photos,
-scanned and Bangla bills) and LLM-written report narratives. Every LLM narrative must pass the C-Trace **number guard**:
-any figure that isn't in the verified data is rejected.
+📐 [Architecture](docs/ARCHITECTURE.md) · 🔌 [API](docs/API.md) · 🎤 [Pitch demo](docs/PITCH_DEMO.md) · 📄 [Submission](docs/SUBMISSION.md) · 🧠 [Model card](models/MODEL_CARD.md) · 🧭 [Decisions](docs/DECISIONS.md)
 
-Free alternative: set `OPENAI_API_KEY` to an OpenRouter key instead. The default models are free on OpenRouter
-(`nvidia/nemotron-3.5-super-vl:free`, then `google/gemma-4-31b-it:free` as fallback; `CTRACE_OPENAI_MODEL` takes a
-comma-separated list, `CTRACE_OPENAI_BASE_URL` points it at Groq, Cerebras or OpenAI). Nemotron reads images, so photo
-bills work; set `CTRACE_OPENAI_VISION=0` for a text-only model. The demo factory's 65 sample bills always use the
-deterministic parser, so the demo numbers never change.
+</div>
 
-## The 3-minute demo story
-1. **Extract & review**: 65 sample bills (gas, grid electricity, diesel; Jan 2025 – Oct 2026) are read automatically. C-Trace
-   flags `2025-09_natural_gas.pdf`: the implied tariff is BDT 315/m³ instead of ~31.5, so it suggests the right quantity
-   (amount ÷ the factory's median tariff). A human accepts it.
-2. **Emissions**: monthly Scope 1 and Scope 2 by source, intensity per piece, and a trace ledger that opens the original bill
-   behind any tonne.
-3. **Verify**: the C-Trace Verifier compares reported energy to what the factory *should* have used given production,
-   weather and assets. Only the two planted problems are graded Low: the dropped digit and a missing diesel receipt.
-4. **Prove reduction**: an IPMVP Option C-style baseline regression proves the January 2026 boiler retrofit and the April 2026
-   solar install with 90% confidence intervals and BDT savings.
-5. **Reports**: one dataset produces three outputs (brand supplier disclosure, IFRS S2-aligned lender metrics, BSEC ESG
-   section), as PDF and JSON, with methodology, factors and the trace ledger in the appendix.
+> ⚖️ **Core rule: the AI reads and explains; deterministic code calculates.** Every tonne carries an audit trail back to a source-document hash and a cited emission factor.
 
-## Architecture
+---
+
+## 🎬 The 3-minute demo story
+
+| | Step | What you see |
+|:---:|---|---|
+| 1️⃣ | **🧾 Extract & review** | 65 sample bills (gas, grid electricity, diesel; Jan 2025 – Oct 2026) are read automatically. C-Trace flags `2025-09_natural_gas.pdf`: the implied tariff is BDT 315/m³ instead of ~31.5, so it suggests the right quantity (amount ÷ the factory's median tariff). A human accepts it. |
+| 2️⃣ | **🏭 Emissions** | Monthly Scope 1 and Scope 2 by source, intensity per piece, and a trace ledger that opens the original bill behind any tonne. |
+| 3️⃣ | **🔍 Verify** | The C-Trace Verifier compares reported energy to what the factory *should* have used given production, weather and assets. Only the two planted problems are graded Low: the dropped digit and a missing diesel receipt. |
+| 4️⃣ | **📉 Prove reduction** | An IPMVP Option C-style baseline regression proves the January 2026 boiler retrofit and the April 2026 solar install with 90% confidence intervals and BDT savings. |
+| 5️⃣ | **📑 Reports** | One dataset produces three outputs (brand supplier disclosure, IFRS S2-aligned lender metrics, BSEC ESG section), as PDF and JSON, with methodology, factors and the trace ledger in the appendix. |
+
+<table>
+<tr>
+<td><img src="docs/screenshots/1_extract.png" alt="Extract and review"><br><sub>🧾 Extract & review</sub></td>
+<td><img src="docs/screenshots/2_emissions.png" alt="Emissions"><br><sub>🏭 Emissions</sub></td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/3_verify.png" alt="Verify"><br><sub>🔍 Verify</sub></td>
+<td><img src="docs/screenshots/4_reduction.png" alt="Prove reduction"><br><sub>📉 Prove reduction</sub></td>
+</tr>
+</table>
+
+## 🚀 Quick start
+
+⏱️ About 2 minutes. **No API key and no Docker needed.**
+
+**You need:** `make`, plus [Node.js](https://nodejs.org/) for the web app. `make setup` installs [uv](https://docs.astral.sh/uv/) and Python 3.12 for you.
+
+1. **Clone**
+   ```bash
+   git clone https://github.com/ali-maruf/c-trace.git
+   cd c-trace
+   ```
+2. **Install** Python 3.12 and the pinned dependencies from `uv.lock`
+   ```bash
+   make setup
+   ```
+3. **Train** the C-Trace Verifier (~10 s; writes `models/MODEL_CARD.md`)
+   ```bash
+   make train
+   ```
+4. **Test** the core, database/API and Streamlit layers (starts a local Postgres automatically)
+   ```bash
+   make test
+   ```
+5. **Seed the demo factory**: 65 bills through upload → job → ledger
+   ```bash
+   make demo
+   ```
+6. **Start the API and the worker** (each in its own terminal)
+   ```bash
+   make api       # 👉 http://localhost:8000/docs  (get a token with: make dev-token)
+   make worker    # processes new uploads
+   ```
+7. **Start the web app**
+   ```bash
+   cd apps/web && npm ci && npm run dev    # 👉 http://localhost:3000
+   ```
+
+> 🛟 **Offline fallback UI:** `make demo-streamlit`, then open <http://localhost:8501> and click **Load demo factory**.
+> 🐳 **Prefer Docker?** `make compose-up` runs Postgres, the API, the worker and Streamlit.
+> 📋 Run `make help` to see every target.
+
+Without `DATABASE_URL`, development uses an embedded Postgres 16 + pgvector (pgserver) in `.pgdata/`.
+
+## 🤖 Optional: AI extraction
+
+Copy `.env.example` to `.env`, then choose one:
+
+- 🟣 **Claude:** set `ANTHROPIC_API_KEY` to turn on Claude vision extraction (photos, scanned and Bangla bills) and LLM-written report narratives.
+- 🆓 **Free alternative:** set `OPENAI_API_KEY` to an OpenRouter key. The default models are free on OpenRouter (`nvidia/nemotron-3.5-super-vl:free`, then `google/gemma-4-31b-it:free` as fallback). `CTRACE_OPENAI_MODEL` takes a comma-separated list, and `CTRACE_OPENAI_BASE_URL` points it at Groq, Cerebras or OpenAI. Nemotron reads images, so photo bills work; set `CTRACE_OPENAI_VISION=0` for a text-only model.
+
+🛡️ Every LLM narrative must pass the C-Trace **number guard**: any figure that isn't in the verified data is rejected. The demo factory's 65 sample bills always use the deterministic parser, so the demo numbers never change.
+
+## 🏗️ Architecture
+
 Full diagrams and trust boundaries: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ```
 bills (PDF / photo) ─► ctrace.extraction ─► human review ─► ctrace.calculate ─► ledger (trace_id, doc hash, factor, maths)
                          rules | Claude vision                                        │
@@ -60,6 +110,19 @@ production + profile ───────────────────�
                                                      ctrace.reduction (baseline regression, 90% PI) ─► verified tCO2e
                                                      ctrace.rag + ctrace.report (TF-IDF RAG, number guard) ─► PDF/JSON
 ```
+
+The repo is a **uv workspace**:
+
+| | Package | Role |
+|---|---|---|
+| 🧠 | `packages/ctrace` | Core library and the `ctrace.store` Postgres layer |
+| 🔌 | `services/api` | FastAPI REST API |
+| ⚙️ | `services/worker` | Job runner for extraction |
+| 🖥️ | `apps/web` | Next.js web app |
+| 🛟 | `apps/demo-streamlit` | Offline fallback UI |
+
+<details>
+<summary>📦 <b>Module reference</b></summary>
 
 | Module | What it does |
 |---|---|
@@ -81,27 +144,31 @@ production + profile ───────────────────�
 | `services/api/ctrace_api/` | FastAPI `/v1`: factories, production, documents, jobs, review, ledger, summary, factors (see docs/API.md) |
 | `services/worker/` | Runs extraction jobs from the Postgres `jobs` table |
 
-## Data and honesty notes
-- **Public data used:** Our World in Data energy and CO2 datasets (Bangladesh grid carbon intensity from Ember, national
-  emissions). Refresh them with `python scripts/fetch_public_data.py`. Climate TRACE Bangladesh facility data can be pulled
-  with `python scripts/fetch_climate_trace.py` (needs internet) for facility benchmarking.
-- **Training data is simulated**, because no open factory-level energy dataset exists for Bangladesh. The assumptions are in
-  `packages/ctrace/ctrace/simulator.py` and the limitations are in `models/MODEL_CARD.md`. Retrain on pilot data with
-  `uv run python ml/train.py --data pilot.csv`.
-- **The demo factory, its suppliers and its bills are fictional** and watermarked "SAMPLE".
-- The Ember intensity is lifecycle-based. For statutory filings, use the official national grid emission factor and
-  supplier-declared gas calorific values.
+</details>
 
-## Deploy
-**Vercel + Supabase (the hosted demo).** `vercel.json` defines two Services in one project: the web app (`apps/web`) and the
-API (repo root, `asgi.py`), with `/api/*` routed to the API ([docs/plans/phase-10.md](docs/plans/phase-10.md)).
-1. Create a Supabase project (region South Asia / Mumbai) and copy *Connect → Session pooler* (URI, port 5432).
-2. `npx vercel link`, then add `DATABASE_URL` with `npx vercel env add DATABASE_URL production`, plus `CTRACE_ENV=production`,
-   `CTRACE_STORAGE=db`, `CTRACE_INLINE_JOBS=1`, `CTRACE_MIGRATE_ON_START=1`, `CTRACE_API_PREFIX=/api`,
-   `CTRACE_DB_PREPARE=0`, `CTRACE_DB_POOL_MIN=0`, `CTRACE_DB_POOL_MAX=3`.
-3. `npx vercel deploy --prod`. Migrations and factor sync run on the first request; `/api/health` reports the database.
-4. Optional: `ANTHROPIC_API_KEY` for Claude extraction and narratives (or the free `OPENAI_API_KEY` path above); `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and
-   `NEXT_PUBLIC_SUPABASE_ANON_KEY` for real sign-in (without them the hosted app offers the demo sandbox only).
+## 📊 Data and honesty notes
 
-**Streamlit Community Cloud (offline fallback).** New app → `apps/demo-streamlit/streamlit_app.py`; it installs from
-`requirements.txt` (exported from `uv.lock` with the `demo` extra). Or Docker: `make compose-up`.
+- 🌐 **Public data used:** Our World in Data energy and CO2 datasets (Bangladesh grid carbon intensity from Ember, national emissions). Refresh them with `python scripts/fetch_public_data.py`. Climate TRACE Bangladesh facility data can be pulled with `python scripts/fetch_climate_trace.py` (needs internet) for facility benchmarking.
+- 🧪 **Training data is simulated**, because no open factory-level energy dataset exists for Bangladesh. The assumptions are in `packages/ctrace/ctrace/simulator.py` and the limitations are in `models/MODEL_CARD.md`. Retrain on pilot data with `uv run python ml/train.py --data pilot.csv`.
+- 🏷️ **The demo factory, its suppliers and its bills are fictional** and watermarked "SAMPLE".
+- ⚠️ The Ember intensity is lifecycle-based. For statutory filings, use the official national grid emission factor and supplier-declared gas calorific values.
+
+## ☁️ Deploy
+
+### ▲ Vercel + Supabase (the hosted demo)
+
+`vercel.json` defines two Services in one project: the web app (`apps/web`) and the API (repo root, `asgi.py`), with `/api/*` routed to the API ([docs/plans/phase-10.md](docs/plans/phase-10.md)).
+
+1. 🗄️ Create a Supabase project (region South Asia / Mumbai) and copy *Connect → Session pooler* (URI, port 5432).
+2. 🔗 Run `npx vercel link`, then add `DATABASE_URL` with `npx vercel env add DATABASE_URL production`, plus:
+   `CTRACE_ENV=production`, `CTRACE_STORAGE=db`, `CTRACE_INLINE_JOBS=1`, `CTRACE_MIGRATE_ON_START=1`, `CTRACE_API_PREFIX=/api`, `CTRACE_DB_PREPARE=0`, `CTRACE_DB_POOL_MIN=0`, `CTRACE_DB_POOL_MAX=3`.
+3. 🚀 Run `npx vercel deploy --prod`. Migrations and factor sync run on the first request; `/api/health` reports the database.
+4. ➕ Optional: `ANTHROPIC_API_KEY` for Claude extraction and narratives (or the free `OPENAI_API_KEY` path above); `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` for real sign-in (without them the hosted app offers the demo sandbox only).
+
+### 🛟 Streamlit Community Cloud (offline fallback)
+
+New app → `apps/demo-streamlit/streamlit_app.py`. It installs from `requirements.txt` (exported from `uv.lock` with the `demo` extra). Or use Docker: `make compose-up`.
+
+---
+
+<div align="center"><sub>🇧🇩 Built for Bangladesh's export factories · every tonne traced</sub></div>
